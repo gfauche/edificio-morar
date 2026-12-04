@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Negocios de vecinos · Edificio Morar</title>
-<meta name="description" content="Resumen de los negocios de los vecinos del Edificio Morar: rubro, servicios, dpto y redes sociales.">
-<link rel="stylesheet" href="app.css">
+<meta name="description" content="Resumen dinámico de los negocios de los vecinos del Edificio Morar: rubro, servicios, dpto, redes sociales y tarjeta QR tipo Linktree gratuita.">
+<link rel="stylesheet" href="app.css?v=20261203b">
 </head>
 <body>
 <header class="top">
@@ -26,6 +26,7 @@
   <div class="acciones">
     <a class="btn" href="registro.html">Registrar mi negocio</a>
     <button class="btn secondary" type="button" id="imprimir">Imprimir o guardar PDF</button>
+    <button class="btn qr-btn" type="button" id="abrir-qr">Generar / Descargar QR</button>
   </div>
   <div class="tools">
     <label for="q">Buscar <input id="q" type="search" placeholder="Negocio, vecino, servicio o dpto" autocomplete="off"></label>
@@ -36,20 +37,51 @@
   <section class="grid" id="lista" aria-label="Negocios"></section>
   <div class="empty" id="vacio" hidden>
     <p><strong>Todavía no hay negocios publicados.</strong></p>
-    <p>¿Tienes un negocio? Regístralo gratis en un minuto.</p>
+    <p>¿Tienes un negocio? Regístralo gratis en un minuto y obtén tu tarjeta digital con QR al instante.</p>
     <a class="btn" href="registro.html">Registrar mi negocio</a>
   </div>
 
-  <aside class="cta-fd" aria-label="Finanzas Decodificadas">
-    <div class="cta-fd-txt">
-      <strong>¿Tienes dudas sobre cómo funciona la banca y las finanzas?</strong>
-      <span>Entra a Finanzas Decodificadas: datos oficiales BCRP/SBS, tasas al día y simuladores gratuitos en tu navegador.</span>
-    </div>
-    <a class="cta-fd-btn" href="https://finanzasdecodificadas.pe/?utm_source=edificio_morar" target="_blank" rel="noopener noreferrer">Entra a Finanzas Decodificadas ›</a>
-  </aside>
+  <section class="cta-grid" aria-label="Recursos recomendados">
+    <aside class="cta-fd" aria-label="Finanzas Decodificadas">
+      <div class="cta-fd-txt">
+        <strong>¿Tienes dudas sobre cómo funciona la banca y las finanzas?</strong>
+        <span>Entra a Finanzas Decodificadas: datos oficiales BCRP/SBS, tasas al día y simuladores gratuitos en tu navegador.</span>
+      </div>
+      <a class="cta-fd-btn" href="https://finanzasdecodificadas.pe/?utm_source=edificio_morar" target="_blank" rel="noopener noreferrer">Entra a Finanzas Decodificadas ›</a>
+    </aside>
+    <aside class="cta-ea" aria-label="EnAlgodón">
+      <div class="cta-fd-txt">
+        <strong>¿Necesitas polos, tazas o merch para tu negocio?</strong>
+        <span>Conoce EnAlgodón: estampado bajo demanda en algodón peruano, sin pedidos mínimos y listo para emprender.</span>
+      </div>
+      <a class="cta-ea-btn" href="https://enalgodon.com/?utm_source=edificio_morar" target="_blank" rel="noopener noreferrer">Visitar EnAlgodón.com ›</a>
+    </aside>
+  </section>
 </main>
+
+<dialog id="modal-qr" class="qr-dialog" aria-labelledby="qr-modal-titulo">
+  <div class="qr-modal-head">
+    <h2 id="qr-modal-titulo">Tarjeta digital y código QR</h2>
+    <button type="button" class="qr-close" id="cerrar-qr" aria-label="Cerrar">×</button>
+  </div>
+  <div class="qr-modal-body">
+    <label id="qr-select-wrap" hidden>Elige un negocio para generar su QR
+      <select id="qr-select"></select>
+    </label>
+    <canvas id="qr-canvas" class="qr-preview" aria-label="Vista previa de tarjeta QR"></canvas>
+    <p class="qr-link-txt" id="qr-link-txt"></p>
+    <div class="qr-modal-actions">
+      <button type="button" class="btn" id="qr-descargar">Descargar QR (PNG)</button>
+      <a class="btn secondary" id="qr-abrir-perfil" href="#">Abrir tarjeta Linktree ›</a>
+      <button type="button" class="btn secondary" id="qr-copiar">Copiar enlace</button>
+    </div>
+    <p class="qr-copy-msg" id="qr-copy-msg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <footer><div class="wrap">Directorio gratuito entre vecinos. Cada vecino declara sus datos y puede pedir que los corrijan o quiten.</div></footer>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=20261203b"></script>
+<script src="qr.js?v=20261203b"></script>
+<script src="app.js?v=20261203b"></script>
 </body>
 </html>
