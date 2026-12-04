@@ -6,6 +6,7 @@
     "Diseño, marketing e impresión", "Ropa y accesorios", "Hogar y limpieza", "Mascotas",
     "Transporte y delivery", "Eventos", "Otro"];
   var SEP = "; ";
+var SB_H = function () { return { apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey, "Content-Type": "application/json" }; };
 
   // Parte de arriba (igual en todas las páginas)
   document.querySelectorAll("[data-edificio]").forEach(function (n) { n.textContent = C.edificio || "Edificio Morar"; });
@@ -158,6 +159,12 @@
   }
 
   function cargarNegocios() {
+  if (C.supabaseUrl) {
+    return fetch(C.supabaseUrl + "/rest/v1/morar_negocios?select=id,negocio,vecino,rubro,servicios,dpto,redes&activo=eq.true&edificio=eq.edificio-morar&order=creado_en.asc", { headers: SB_H(), cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (a) { return Array.isArray(a) ? a : []; })
+      .catch(function () { return []; });
+  }
     if (C.apiUrl) {
       return fetch(C.apiUrl, { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -278,6 +285,9 @@
         var aPerfil = el("a", "card-qr-link", "Ver tarjeta / Linktree ›");
         aPerfil.href = "perfil.html?n=" + encodeURIComponent(it.id);
         qrRow.appendChild(aPerfil);
+  var aEd = el("a", "card-qr-link", "Editar / retirar");
+  aEd.href = "editar.html?id=" + encodeURIComponent(it.id);
+  qrRow.appendChild(aEd);
         var bQr = el("button", "card-qr-dl", "QR descargable");
         bQr.type = "button";
         bQr.addEventListener("click", function () { abrirModalQR(it); });
@@ -339,10 +349,11 @@
 
     var gf = C.googleForm || {};
     var tieneApi = !!C.apiUrl;
+  var tieneSb = !!(C.supabaseUrl && C.supabaseKey);
     var tieneGoogle = !!(gf.action && gf.campos && gf.campos.negocio);
     var tieneFormspree = !!C.formspreeUrl;
     var tieneWa = digits(C.whatsappAdmin).length >= 8;
-    if (!tieneApi && !tieneGoogle && !tieneFormspree && !tieneWa) {
+    if (!tieneSb && !tieneApi && !tieneGoogle && !tieneFormspree && !tieneWa) {
       document.getElementById("aviso-config").hidden = false;
     }
 
@@ -388,9 +399,10 @@
         servicios: f.servicios.value.trim(), dpto: f.dpto.value.trim(), redes: redes,
         consentimiento: true, web: ""
       };
-      var mostrarExitoConQR = function (guardado) {
+      var mostrarExitoConQR = function (guardado, codigo) {
         form.reset(); otroWrap.hidden = true; btn.disabled = false;
         show("ok", "¡Listo, " + d.vecino + "! " + d.negocio + " ya quedó publicado en el directorio del Edificio Morar.");
+    if (codigo) { var bx = el("div", "msg ok", "Tu código de edición es: " + codigo + " — guárdalo (captura de pantalla o nota). Lo necesitas para modificar o retirar tu ficha y no se vuelve a mostrar."); bx.style.marginTop = "10px"; bx.style.fontWeight = "700"; out.appendChild(bx); }
         if (postCard && guardado) {
           var itemNorm = norm(guardado);
           ultimoQrInfo = qrInfoPara(itemNorm);
@@ -405,7 +417,11 @@
       var fail = function () { btn.disabled = false; show("err", "No se pudo guardar en este momento. Inténtalo de nuevo en unos segundos."); };
       btn.disabled = true;
 
-      if (tieneApi) {
+      if (tieneSb) {
+    fetch(C.supabaseUrl + "/rest/v1/rpc/morar_registrar", { method: "POST", headers: SB_H(), body: JSON.stringify({ p_datos: d }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { if (res.ok && res.j && res.j.ok && res.j.negocio) mostrarExitoConQR(res.j.negocio, res.j.codigo); else fail(); }, fail);
+  } else if (tieneApi) {
         fetch(C.apiUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -517,7 +533,7 @@
 
     if (!idBuscado) {
       renderNoEncontrado();
-    } else if (C.apiUrl) {
+    } else if (C.apiUrl && !C.supabaseUrl) {
       fetch(C.apiUrl + "?id=" + encodeURIComponent(idBuscado), { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (j) { if (j && j.ok && j.negocio) renderPerfil(j.negocio); else renderNoEncontrado(); })
