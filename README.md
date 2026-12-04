@@ -1,7 +1,7 @@
 # Negocios de vecinos · Edificio Morar (GitHub Pages)
 
 Sitio estático gratuito de 2 páginas, sin servidor ni dependencias externas:
-- **`registro.html` (formulario):** Nombre del negocio · Vecino · Rubro (checklist, uno o varios) · Servicios principales · Dpto · Redes sociales (hasta 3 links) · autorización.
+- **`registro.html` (formulario):** Nombre del negocio · Vecino · Rubro (checklist, uno o varios) · Servicios principales · Dpto · Redes sociales (hasta 5 links) · autorización.
 - **`index.html` (resumen para todos):** totales (negocios, rubros, dptos), **filtro por rubro** con conteo (cada rubro tiene su propio link para compartir, p. ej. `?rubro=Eventos`), buscador, una ficha por negocio con botones a sus redes, y botón **Imprimir o guardar PDF**.
 - Arriba de ambas páginas: nombre del edificio, dirección y menú.
 
@@ -13,18 +13,22 @@ Todo se configura en **`config.js`**. Ese archivo es público: no pongas contras
 3. *Settings → Pages → Deploy from a branch → `main` / `(root)` → Save*.
 4. En 1–2 minutos queda en `https://TU-USUARIO.github.io/edificio-morar/`. Comparte ese link en el grupo del edificio.
 
-## 2. Dónde llegan los registros (elige UNA opción)
-**A0. Automático con un script (lo más rápido, 5 min):** abre https://script.google.com → Nuevo proyecto → pega `herramientas/crear-formulario.gs` → ejecuta `crearFormularioMorar`. Crea el Form, la Hoja con la columna «Aprobado» y la pestaña «Publicados» (solo lo aprobado), y te imprime el bloque listo para pegar en `config.js`. Luego solo publicas la pestaña «Publicados» como CSV (paso 3).
+## 2. Dónde llegan los registros: Supabase
 
-**A. Google Forms a mano (gratis):**
-1. Crea un Google Form con 6 preguntas, todas de **respuesta corta o párrafo** (no de casillas): *Nombre del negocio*, *Vecino*, *Rubro*, *Servicios principales*, *Dpto*, *Redes sociales*.
-2. Menú ⋮ → *Obtener enlace previamente rellenado*. Escribe una palabra en cada pregunta y copia el enlace: ahí aparece cada código `entry.123456`.
-3. En `config.js`: `action` = la dirección del formulario cambiando `/viewform` por `/formResponse`, y cada `entry.…` en su campo de `campos`.
-4. Las respuestas llegan a la hoja de respuestas del Form.
+Desde dic. 2026 el directorio guarda todo en **Supabase** (proyecto `xutpmanfpvqubsjkjkul`). El backend anterior (`morar.php` en GoDaddy) ya no se usa: en `config.js` queda `apiUrl: ""`.
 
-**B. Formspree:** crea un formulario en formspree.io y pega su URL en `formspreeUrl`.
+**Qué hace falta para que funcione:**
+1. **Base de datos:** correr `supabase/morar.sql` en Supabase > SQL Editor. Es idempotente y crea la tabla `morar_negocios`, la seguridad (RLS) y las funciones `morar_registrar`, `morar_actualizar`, `morar_retirar` y `morar_generar_codigo`.
+2. **config.js:** `supabaseUrl` y `supabaseKey` (la clave **publicable**, nunca la `service_role`).
+3. **Proyecto activo:** en el plan gratis Supabase pausa el proyecto tras días sin uso. Si el directorio deja de cargar, entra al panel de Supabase y pulsa *Restore*.
 
-**C. Solo WhatsApp:** escribe tu número en `whatsappAdmin`; el formulario abre WhatsApp con el registro redactado.
+**Cómo funciona:**
+- **Registrar** (`registro.html`): llama a `morar_registrar`. Valida campos, acepta hasta 5 redes (solo enlaces http/https), limita a 30 altas por hora y descarta bots con un campo oculto `web`. Al final muestra al vecino un **código de edición de 10 caracteres** que no se vuelve a mostrar. En la base solo se guarda su hash.
+- **Editar o retirar** (`editar.html`, botón en cada ficha): pide ese código. Retirar oculta la ficha, no la borra.
+- **Leer** (`index.html`, `perfil.html`): lectura pública solo de fichas activas. El hash del código no es legible desde la web.
+- **Seguimiento:** los enlaces a EnAlgodón y Finanzas Decodificadas llevan `utm_source=edificio_morar`, `utm_medium=directorio` y `utm_campaign=morar`.
+
+**Tareas de administrador** (al final de `supabase/morar.sql` están las consultas listas): ver todas las fichas, ocultar spam, reactivar una ficha y dar un código nuevo a un vecino que perdió el suyo.
 
 ## 3. Llenar el resumen
 **En vivo con Google Sheets (recomendado):**
