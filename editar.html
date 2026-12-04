@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar o retirar mi negocio · Edificio Morar</title>
+<style>
+  :root{--azul:#0a3a6b;--naranja:#c45a00;--borde:#d5dde8;--fondo:#f4f6f9}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:#1b2430}
+  header{background:var(--azul);color:#fff;padding:14px 18px}
+  header a{color:#fff;margin-right:14px;text-decoration:none;border:1px solid #fff8;border-radius:999px;padding:6px 14px;display:inline-block}
+  main{max-width:640px;margin:18px auto;padding:0 14px 40px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:18px;margin-bottom:16px}
+  label{display:block;font-weight:600;margin:14px 0 4px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--borde);border-radius:8px;font:inherit}
+  textarea{min-height:80px}
+  small{color:#5b6877}
+  button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;margin-top:16px;margin-right:8px}
+  .primario{background:var(--azul);color:#fff}
+  .peligro{background:#fff;color:#b00020;border:1px solid #b00020}
+  #msg{margin-top:14px;padding:10px 12px;border-radius:8px;display:none}
+  #msg.ok{display:block;background:#e6f4ea;color:#14532d}
+  #msg.err{display:block;background:#fde8e8;color:#8a1020}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">Resumen de negocios</a>
+  <a href="registro.html">Registrar mi negocio</a>
+</header>
+<main>
+  <h1>Editar o retirar mi negocio</h1>
+
+  <div class="card">
+    <label for="negocio_sel">Mi negocio</label>
+    <select id="negocio_sel"><option value="">Cargando…</option></select>
+
+    <label for="codigo">Mi código de edición</label>
+    <input id="codigo" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Ej.: 3F9A1C7B2D">
+    <small>Es el código de 10 caracteres que recibiste al registrar tu negocio. ¿Lo perdiste? Escríbele al administrador por el grupo.</small>
+  </div>
+
+  <form id="form" class="card" hidden>
+    <label for="f_negocio">Nombre del negocio</label>
+    <input id="f_negocio" required maxlength="120">
+    <label for="f_vecino">Vecino</label>
+    <input id="f_vecino" maxlength="120">
+    <label for="f_dpto">Dpto</label>
+    <input id="f_dpto" maxlength="20">
+    <label for="f_rubro">Rubro</label>
+    <input id="f_rubro" maxlength="200">
+    <label for="f_servicios">Servicios principales</label>
+    <textarea id="f_servicios" maxlength="600"></textarea>
+    <label for="f_redes">Redes sociales</label>
+    <textarea id="f_redes" placeholder="https://instagram.com/tuusuario&#10;https://tiktok.com/@tuusuario"></textarea>
+    <small>Un enlace por línea (hasta 5), que empiece con https://</small>
+    <div>
+      <button type="submit" class="primario">Guardar cambios</button>
+      <button type="button" id="btn_retirar" class="peligro">Retirar mi ficha</button>
+    </div>
+  </form>
+
+  <div id="msg" role="status"></div>
+</main>
+
+<script>
+// La clave "publishable" es pública por diseño; la seguridad la dan RLS y el código de edición.
+const SUPABASE_URL = "https://xutpmanfpvqubsjkjkul.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v--_aZqLfOUn4-WIbaLiAg_c_fZVg-5";
+const H = {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"};
+
+const $ = id => document.getElementById(id);
+let fichas = [];
+
+function msg(t, ok){ const m=$("msg"); m.textContent=t; m.className = ok ? "ok" : "err"; }
+
+async function cargar(){
+  const r = await fetch(SUPABASE_URL + "/rest/v1/morar_negocios?select=id,negocio,vecino,rubro,servicios,dpto,redes&activo=eq.true&edificio=eq.edificio-morar&order=negocio.asc", {headers: H});
+  if(!r.ok){ msg("No pude cargar la lista. Intenta de nuevo en un momento.", false); return; }
+  fichas = await r.json();
+  const sel = $("negocio_sel");
+  const keep = sel.value;
+  sel.replaceChildren(new Option("Elige tu negocio…", ""));
+  fichas.forEach(f => sel.add(new Option(f.negocio + (f.dpto ? " · Dpto " + f.dpto : ""), f.id)));
+  if(keep && fichas.some(f => f.id === keep)) sel.value = keep;
+  const pre = new URLSearchParams(location.search).get("id");
+  if(!keep && pre && fichas.some(f => f.id === pre)){ sel.value = pre; rellenar(); }
+}
+
+function redesATexto(a){
+  return Array.isArray(a) ? a.join("\n") : "";
+}
+function textoARedes(t){
+  // una URL por línea; solo enlaces http(s), máximo 5
+  return t.split("\n").map(l => l.trim()).filter(l => /^https?:\/\//i.test(l)).slice(0, 5);
+}
+
+function rellenar(){
+  const f = fichas.find(x => x.id === $("negocio_sel").value);
+  $("form").hidden = !f;
+  $("msg").className = ""; $("msg").style.display = "";
+  if(!f) return;
+  $("f_negocio").value = f.negocio || "";
+  $("f_vecino").value = f.vecino || "";
+  $("f_dpto").value = f.dpto || "";
+  $("f_rubro").value = f.rubro || "";
+  $("f_servicios").value = f.servicios || "";
+  $("f_redes").value = redesATexto(f.redes);
+}
+
+async function rpc(nombre, cuerpo){
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nombre, {method:"POST", headers:H, body: JSON.stringify(cuerpo)});
+  if(!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+
+$("negocio_sel").addEventListener("change", rellenar);
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const codigo = $("codigo").value.trim().toUpperCase();
+  if(!codigo){ msg("Escribe tu código de edición.", false); return; }
+  try{
+    const ok = await rpc("morar_actualizar", {
+      p_id: $("negocio_sel").value, p_codigo: codigo,
+      p_cambios: {
+        negocio: $("f_negocio").value.trim(), vecino: $("f_vecino").value.trim(),
+        dpto: $("f_dpto").value.trim(), rubro: $("f_rubro").value.trim(),
+        servicios: $("f_servicios").value.trim(), redes: textoARedes($("f_redes").value)
+      }
+    });
+    if(ok){ msg("Listo, tu ficha se actualizó.", true); cargar(); }
+    else msg("Código incorrecto. Revísalo e intenta de nuevo.", false);
+  }catch(_){ msg("No se pudo guardar. Intenta de nuevo.", false); }
+});
+
+$("btn_retirar").addEventListener("click", async () => {
+  const codigo = $("codigo").value.trim().toUpperCase();
+  if(!codigo){ msg("Escribe tu código de edición.", false); return; }
+  if(!confirm("¿Seguro que quieres retirar tu ficha del directorio?")) return;
+  try{
+    const ok = await rpc("morar_retirar", {p_id: $("negocio_sel").value, p_codigo: codigo});
+    if(ok){ msg("Tu ficha fue retirada del directorio.", true); $("form").hidden = true; cargar(); }
+    else msg("Código incorrecto. Revísalo e intenta de nuevo.", false);
+  }catch(_){ msg("No se pudo retirar. Intenta de nuevo.", false); }
+});
+
+cargar();
+</script>
+</body>
+</html>
