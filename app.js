@@ -397,7 +397,7 @@ var SB_H = function () { return { apikey: C.supabaseKey, Authorization: "Bearer 
       var d = {
         negocio: f.negocio.value.trim(), vecino: f.vecino.value.trim(), rubro: marcados.join(SEP),
         servicios: f.servicios.value.trim(), dpto: f.dpto.value.trim(), redes: redes,
-        consentimiento: true, web: ""
+        consentimiento: true, web: (f.web ? f.web.value.trim() : "")
       };
       var mostrarExitoConQR = function (guardado, codigo) {
         form.reset(); otroWrap.hidden = true; btn.disabled = false;
