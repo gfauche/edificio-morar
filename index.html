@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Negocios de vecinos · Edificio Morar</title>
+<meta name="description" content="Resumen de los negocios de los vecinos del Edificio Morar: rubro, servicios, dpto y redes sociales.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Negocios de vecinos</p>
+    <h1 data-edificio>Edificio Morar</h1>
+    <p class="dir" data-direccion></p>
+    <nav class="nav" aria-label="Principal">
+      <a href="index.html" aria-current="page">Resumen de negocios</a>
+      <a href="registro.html">Registrar mi negocio</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="totales" id="totales" aria-live="polite"></p>
+  <p class="fecha-print" id="fecha-print"></p>
+  <div class="acciones">
+    <a class="btn" href="registro.html">Registrar mi negocio</a>
+    <button class="btn secondary" type="button" id="imprimir">Imprimir o guardar PDF</button>
+  </div>
+  <div class="tools">
+    <label for="q">Buscar <input id="q" type="search" placeholder="Negocio, vecino, servicio o dpto" autocomplete="off"></label>
+    <p class="filtro-label" id="lbl-rubro" hidden>Filtrar por rubro</p>
+    <div class="chips" id="chips" role="group" aria-labelledby="lbl-rubro"></div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <section class="grid" id="lista" aria-label="Negocios"></section>
+  <div class="empty" id="vacio" hidden>
+    <p><strong>Todavía no hay negocios publicados.</strong></p>
+    <p>¿Tienes un negocio? Regístralo gratis en un minuto.</p>
+    <a class="btn" href="registro.html">Registrar mi negocio</a>
+  </div>
+
+  <aside class="cta-fd" aria-label="Finanzas Decodificadas">
+    <div class="cta-fd-txt">
+      <strong>¿Tienes dudas sobre cómo funciona la banca y las finanzas?</strong>
+      <span>Entra a Finanzas Decodificadas: datos oficiales BCRP/SBS, tasas al día y simuladores gratuitos en tu navegador.</span>
+    </div>
+    <a class="cta-fd-btn" href="https://finanzasdecodificadas.pe/?utm_source=edificio_morar" target="_blank" rel="noopener noreferrer">Entra a Finanzas Decodificadas ›</a>
+  </aside>
+</main>
+<footer><div class="wrap">Directorio gratuito entre vecinos. Cada vecino declara sus datos y puede pedir que los corrijan o quiten.</div></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
